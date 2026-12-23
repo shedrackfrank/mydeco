@@ -24,7 +24,7 @@ Never show these in the UI, copy or fake data: escrow, deposits, payouts, bank a
 Never invent statistics, review counts, founder names, founding years, emails or phone numbers. Show real data from the database, or nothing.
 
 ## Design system
-- Read src/styles/tokens.css first and use only its variables. No hard-coded colours, no new fonts.
+- Read src/styles/global.css (its :root holds the current tokens) and src/lib/theme.js (category colours) first. When a shared token file exists it lives at src/styles/tokens.css. Use only its variables. No hard-coded colours, no new fonts.
 - Style with CSS Modules (Component.module.css). No Tailwind. Inline styles only for dynamic values.
 - Look: bone paper background, 1.5px ink borders, hard offset shadows (no blur), near-square corners, mono uppercase labels, serif headlines with at most one italic terracotta word.
 - Marigold fill is for primary buttons and your own chat bubbles. Status chips (new, unread, open) are outline chips. Category chips are filled stamps in the category colour. Marigold on bone is only 1.9:1 contrast, so never use it as a thin border or as the only signal. Use ink.
@@ -37,4 +37,4 @@ Never invent statistics, review counts, founder names, founding years, emails or
 - Read the page and its CSS before changing it. Keep existing behaviour.
 - Every page must work at 375px, 768px and 1440px with no horizontal scroll.
 - After each task run npm run build and fix errors. Then list the files you changed and stop. Do not start the next page.
-- Shared components go in src/components/ui/ with a short comment describing their props.
+- Existing shared components live in src/components/ (Icon.jsx, Navbar.jsx, PasswordInput.jsx, ProtectedRoute.jsx). New shared UI goes in src/components/ui/ with a short comment describing its props.
