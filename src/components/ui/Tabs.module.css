@@ -1,0 +1,105 @@
+.tabs {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.tabList {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.tab {
+  flex: 1 1 8rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-right: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.tab:last-child {
+  border-right: 0;
+}
+
+.tab:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--bone-deep);
+  color: var(--ink);
+  transform: none;
+}
+
+.tab:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: var(--focus);
+  outline-offset: -3px;
+}
+
+.active {
+  background: var(--marigold);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.active:hover:not(:disabled) {
+  background: var(--marigold);
+  color: var(--ink);
+}
+
+.tab:disabled {
+  cursor: not-allowed;
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+
+.panel {
+  min-height: 3rem;
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.panel:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .tab {
+    flex-basis: 100%;
+    border-right: 0;
+    border-bottom: 1.5px solid var(--ink);
+    text-align: left;
+  }
+
+  .tab:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}

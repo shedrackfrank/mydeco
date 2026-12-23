@@ -1,0 +1,364 @@
+.inner {
+  display: grid;
+  gap: var(--space-5, 1.25rem);
+  width: 100%;
+  min-width: 0;
+}
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.statusStamp {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.65rem;
+  padding: 0.15rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--bone-deep);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.statusEmail {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.title {
+  max-width: 14ch;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5.2vw, 4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.accent {
+  color: var(--terracotta);
+  font-style: italic;
+}
+
+.daysCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-hard);
+  min-width: 0;
+}
+
+.daysStamp {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  min-width: 9rem;
+  padding: var(--space-4) var(--space-3);
+  border: 1.5px dashed var(--ink);
+  border-radius: var(--radius);
+  background: var(--bone);
+  box-shadow: var(--shadow-hard-sm);
+  transform: rotate(-1.2deg);
+}
+
+.daysFigure {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 8vw, 4.75rem);
+  font-weight: 600;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.daysUnit {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.daysCopy {
+  display: grid;
+  gap: var(--space-2);
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+
+.daysLabel {
+  margin: 0;
+  color: var(--teal);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.daysText {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.inlineError {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--terracotta);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 0.12em;
+  font-size: 1.05rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.reactivateButton {
+  min-width: 13rem;
+}
+
+.deleteLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.25rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--terracotta);
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.deleteLink:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--terracotta);
+  transform: none;
+}
+
+.deleteLink:focus-visible {
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+
+.scheduleNote {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-height: 100%;
+  padding: clamp(1.25rem, 3.5vw, 3rem);
+  overflow: hidden;
+}
+
+.asideTop,
+.asideFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.asideTop {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--paper) 22%, transparent);
+}
+
+.asideLabel {
+  opacity: 0.72;
+}
+
+.regMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  line-height: 1;
+}
+
+.asideBody {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 2.75rem);
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  padding-block: var(--space-4);
+}
+
+.receipt {
+  width: min(100%, 21rem);
+  padding: clamp(1.15rem, 2.5vw, 1.6rem);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-hard);
+  transform: rotate(-1.2deg);
+}
+
+.receiptHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.receiptName {
+  margin: var(--space-2) 0 var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1.5px dashed var(--rule);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.receiptList {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.receiptList li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.92rem;
+}
+
+.receiptList li:last-child {
+  border-bottom: 0;
+}
+
+.receiptList strong {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.receiptNote {
+  margin: var(--space-3) 0 0;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1.45;
+}
+
+.plate {
+  width: min(78%, 16rem);
+  margin: 0;
+  justify-self: end;
+  transform: rotate(2deg);
+}
+
+.plate .plateFrame {
+  box-shadow: 5px 5px 0 var(--terracotta);
+}
+
+@media (max-width: 520px) {
+  .daysStamp {
+    width: 100%;
+    min-width: 0;
+    transform: none;
+  }
+
+  .daysCard {
+    align-items: stretch;
+  }
+
+  .reactivateButton {
+    width: 100%;
+  }
+
+  .actions {
+    align-items: stretch;
+  }
+
+  .deleteLink {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daysStamp,
+  .receipt,
+  .plate {
+    transform: none;
+  }
+}

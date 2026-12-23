@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Icon from '../components/Icon'
@@ -63,7 +63,6 @@ const CATEGORIES = [
 function LandingPage() {
   const { user, profile, loading } = useAuth()
   const navigate = useNavigate()
-  const [menuOpen, setMenuOpen] = useState(false)
 
   // An already-logged-in visitor lands straight in the app instead of
   // seeing the marketing page again -- same pattern already used on
@@ -94,39 +93,8 @@ function LandingPage() {
     return () => observer.disconnect()
   }, [])
 
-  function scrollToId(id) {
-    setMenuOpen(false)
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   return (
     <div className="landing-page">
-      <header className="landing-header">
-        <a className="landing-brand" href="#top" onClick={() => setMenuOpen(false)}>
-          <img className="landing-brand-mark" src="/my-deco-emblem.png" alt="" />
-          <span>My Deco</span>
-        </a>
-
-        <button
-          type="button"
-          className="landing-nav-toggle"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          <Icon name={menuOpen ? 'ti-x' : 'ti-menu-2'} />
-        </button>
-
-        <nav className={`landing-nav${menuOpen ? ' landing-nav--open' : ''}`}>
-          <button type="button" onClick={() => scrollToId('how-it-works')}>How it works</button>
-          <button type="button" onClick={() => scrollToId('categories')}>Categories</button>
-          <button type="button" onClick={() => navigate('/info')} className="landing-nav-copy">
-  About
-</button>
-          <Link to="/signup" className="landing-nav-cta">Sign Up / Log In</Link>
-        </nav>
-      </header>
-
       <section className="landing-hero" id="top">
         <div className="landing-hero-text reveal">
           <h1>The finest decorators, for every celebration.</h1>
@@ -209,21 +177,6 @@ function LandingPage() {
         <h2>Ready to create something beautiful?</h2>
         <Link to="/signup" className="landing-final-cta-button">Create Your Account</Link>
       </section>
-
-      <footer className="landing-footer">
-        <div className="landing-brand">
-          <img className="landing-brand-mark" src="/my-deco-emblem.png" alt="" />
-          <span>My Deco</span>
-        </div>
-        <nav className="landing-footer-links">
-          <Link to="/info">About Us</Link>
-          <Link to="/info">FAQ</Link>
-          <Link to="/info">Privacy</Link>
-          <Link to="/info">Terms</Link>
-          <Link to="/info">Contact</Link>
-        </nav>
-        <p className="landing-footer-copy">© {new Date().getFullYear()} My Deco. All rights reserved.</p>
-      </footer>
     </div>
   )
 }

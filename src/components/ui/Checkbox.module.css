@@ -1,0 +1,132 @@
+.wrapper {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.control {
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: transparent;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.check {
+  font-size: 1rem;
+  stroke-width: 3;
+}
+
+.input:checked + .box {
+  background: var(--marigold);
+  color: var(--ink);
+}
+
+.input:focus-visible + .box {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.hasError .box,
+.hasError .input:checked + .box {
+  border-color: var(--terracotta);
+}
+
+.text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.label {
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.helper {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--terracotta);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 0.1em;
+  font-size: 1rem;
+}
+
+.disabled .row,
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.input:disabled + .box {
+  background: var(--bone-deep);
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+
+.disabled .label,
+.disabled .helper {
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    transition: none;
+  }
+}

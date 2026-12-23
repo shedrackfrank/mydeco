@@ -1,6 +1,8 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
+import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
 import BrowsePage from './pages/BrowsePage'
 import ChatPage from './pages/ChatPage'
@@ -16,22 +18,42 @@ import ReactivateAccountPage from './pages/ReactivateAccountPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import SettingsPage from './pages/SettingsPage'
 import SignupPage from './pages/SignupPage'
+import styles from './App.module.css'
 
 const protectedPage = (page) => <ProtectedRoute>{page}</ProtectedRoute>
 
-// Split out from App so useLocation() has Router context to read from
-// -- App itself renders BrowserRouter, so it can't call useLocation
-// directly. This is what lets the shared Navbar hide itself
-// specifically on "/", since LandingPage has its own self-contained
-// header instead.
+// Auth flow pages draw their own full-bleed surfaces, so the shared main
+// wrapper must not add its default max width or padding.
+const BLEED_ROUTES = new Set([
+  '/signup',
+  '/login',
+  '/forgot-password',
+  '/reset-password',
+  '/choose-role',
+  '/reactivate',
+])
+
+// Recovery pages show only the wordmark, with no footer navigation.
+const WORDMARK_ONLY_ROUTES = new Set(['/forgot-password', '/reset-password'])
+
+// Development-only styleguide; the dynamic import is removed from
+// production builds because import.meta.env.DEV is statically false.
+const StyleguidePage = import.meta.env.DEV
+  ? lazy(() => import('./pages/StyleguidePage'))
+  : null
+
+// Split out from App so it has Router context. The shared Navbar renders
+// on every route: signed out on "/" it becomes the landing header with
+// in-page links, and on every other route it shows the signed-in nav.
 function AppShell() {
   const location = useLocation()
-  const isLandingPage = location.pathname === '/'
+  const isBleed = BLEED_ROUTES.has(location.pathname)
+  const hideFooter = WORDMARK_ONLY_ROUTES.has(location.pathname)
 
   return (
     <>
-      {!isLandingPage && <Navbar />}
-      <main>
+      <Navbar />
+      <main className={isBleed ? styles.mainBleed : undefined}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/signup" element={<SignupPage />} />
@@ -58,11 +80,22 @@ function AppShell() {
               readable without an account, unlike every other page
               in this app. */}
           <Route path="/info" element={<InfoPage />} />
+          {StyleguidePage && (
+            <Route
+              path="/styleguide"
+              element={(
+                <Suspense fallback={<p>Loading styleguide…</p>}>
+                  <StyleguidePage />
+                </Suspense>
+              )}
+            />
+          )}
           {/* "/" is now the real front door, so an unmatched path goes
               there instead of straight to /login. */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      {!hideFooter && <Footer />}
     </>
   )
 }

@@ -1,0 +1,38 @@
+.card {
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hard);
+  padding: var(--space-6);
+  transition: transform var(--dur) var(--ease);
+}
+
+.tilt {
+  transform: rotate(var(--card-tilt, -0.35deg));
+}
+
+.tilt:hover {
+  transform: rotate(0deg);
+}
+
+.dark {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4 {
+  color: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .tilt,
+  .tilt:hover {
+    transform: none;
+    transition: none;
+  }
+}

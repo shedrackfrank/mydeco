@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img">
+  <rect width="800" height="600" fill="#1B1218"/>
+  <rect x="64" y="64" width="672" height="472" fill="#243137" stroke="#F3EEE6" stroke-width="2"/>
+  <path d="M64 64h672v92c-112 58-224 58-336 20-112-38-224-38-336 0z" fill="#1A5A56" stroke="#F3EEE6" stroke-width="2"/>
+  <g fill="none" stroke="#E8A317" stroke-width="2">
+    <path d="M100 118c70 42 150 62 230 62"/>
+    <path d="M700 118c-70 42-150 62-230 62"/>
+    <path d="M230 170c60 26 110 38 170 38"/>
+    <path d="M570 170c-60 26-110 38-170 38"/>
+  </g>
+  <g fill="#E8A317">
+    <circle cx="150" cy="132" r="7"/>
+    <circle cx="240" cy="152" r="7"/>
+    <circle cx="340" cy="168" r="7"/>
+    <circle cx="450" cy="176" r="7"/>
+    <circle cx="560" cy="166" r="7"/>
+    <circle cx="650" cy="140" r="7"/>
+  </g>
+  <rect x="90" y="392" width="620" height="24" fill="#F3EEE6" stroke="#1B1218" stroke-width="2"/>
+  <rect x="132" y="416" width="16" height="76" fill="#1B1218"/>
+  <rect x="652" y="416" width="16" height="76" fill="#1B1218"/>
+  <g stroke="#1B1218" stroke-width="2">
+    <rect x="150" y="336" width="118" height="42" fill="#B04730"/>
+    <rect x="286" y="336" width="118" height="42" fill="#E9BEC7"/>
+    <rect x="422" y="336" width="118" height="42" fill="#B6CADC"/>
+    <rect x="558" y="336" width="118" height="42" fill="#F8F4EC"/>
+  </g>
+  <g fill="#F8F4EC" stroke="#1B1218" stroke-width="2">
+    <path d="M116 392l8-42h30l8 42z"/>
+    <path d="M266 392l8-42h30l8 42z"/>
+    <path d="M416 392l8-42h30l8 42z"/>
+    <path d="M566 392l8-42h30l8 42z"/>
+    <path d="M650 392l8-42h30l8 42z"/>
+  </g>
+  <g fill="#E8A317">
+    <circle cx="139" cy="366" r="7"/>
+    <circle cx="289" cy="366" r="7"/>
+    <circle cx="439" cy="366" r="7"/>
+    <circle cx="589" cy="366" r="7"/>
+    <circle cx="673" cy="366" r="7"/>
+  </g>
+  <g fill="#1A5A56" stroke="#F3EEE6" stroke-width="2">
+    <circle cx="205" cy="378" r="14"/>
+    <circle cx="480" cy="378" r="14"/>
+    <circle cx="625" cy="378" r="14"/>
+  </g>
+</svg>

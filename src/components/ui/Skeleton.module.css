@@ -1,0 +1,33 @@
+.skeleton {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: linear-gradient(
+    90deg,
+    var(--bone-deep) 25%,
+    var(--paper) 50%,
+    var(--bone-deep) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.circle {
+  border-radius: 50%;
+}
+
+.text {
+  border: 0;
+  border-radius: 1px;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

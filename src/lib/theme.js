@@ -5,13 +5,13 @@
 // theming (e.g. a future portfolio card on BrowsePage.jsx) can import
 // it too, instead of redefining the palette.
 export const CATEGORY_THEME = {
-  'Wedding Plans': { accent: '#B85C7B', accentDark: '#682A43', accentBg: '#F8E9EF' },
-  'Birthday Plans': { accent: '#C97835', accentDark: '#754019', accentBg: '#FCEBD8' },
-  'Event Plans': { accent: '#62756E', accentDark: '#24312D', accentBg: '#E5ECE7' },
-  'Interior Decorator': { accent: '#54738A', accentDark: '#294552', accentBg: '#E7F0F3' },
+  'Wedding Plans': { accent: 'var(--cat-wedding)', accentDark: '#682A43', accentBg: '#F8E9EF' },
+  'Birthday Plans': { accent: 'var(--cat-birthday)', accentDark: '#754019', accentBg: '#FCEBD8' },
+  'Event Plans': { accent: 'var(--cat-event)', accentDark: '#24312D', accentBg: '#E5ECE7' },
+  'Interior Decorator': { accent: 'var(--cat-interior)', accentDark: '#294552', accentBg: '#E7F0F3' },
 }
 
-const DEFAULT_THEME = { accent: '#62756E', accentDark: '#24312D', accentBg: '#E5ECE7' }
+const DEFAULT_THEME = { accent: 'var(--ink-soft)', accentDark: 'var(--ink)', accentBg: 'var(--bone-deep)' }
 
 // A decorator now has exactly one category (see the migration for
 // why), so this just looks it up directly -- no more "pick the first

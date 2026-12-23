@@ -1,0 +1,61 @@
+/* src/styles/tokens.css */
+:root {
+  /* Surfaces */
+  --bone: #F3EEE6;
+  --bone-deep: #EAE4DA;
+  --paper: #F8F4EC;
+
+  /* Ink */
+  --ink: #1B1218;
+  --ink-soft: #564A51;
+  --rule: rgb(27 18 24 / 0.16);
+
+  /* Accents */
+  --marigold: #E8A317;
+  --teal: #1A5A56;
+  --terracotta: #B04730;
+  --error: var(--terracotta);
+
+  /* Category colours (functional, do not change) */
+  --cat-wedding: #E9BEC7;
+  --cat-birthday: #DE9C16;
+  --cat-event: #1A5A56;
+  --cat-interior: #B6CADC;
+
+  /* Shape */
+  --border: 1.5px solid var(--ink);
+  --radius: 2px;
+  --shadow-hard-sm: 3px 3px 0 var(--ink);
+  --shadow-hard: 4px 4px 0 var(--ink);
+  --shadow-hard-lg: 6px 6px 0 var(--ink);
+
+  /* Type */
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --text-label: 0.75rem; /* 12px mono caps, never smaller */
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-h2: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --text-h1: clamp(2.5rem, 1.8rem + 3.4vw, 4.75rem);
+  --tracking-label: 0.08em;
+
+  /* Spacing (4px base) and layout */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --container: 74rem; /* 1184px, the content width in the screens */
+  --page-pad: clamp(1rem, 4vw, 2rem);
+
+  /* Focus and motion */
+  --focus: 3px solid var(--teal);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+}

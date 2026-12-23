@@ -1,0 +1,7 @@
+/* Auth flow pages manage their own width and full-bleed background. */
+.mainBleed {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}

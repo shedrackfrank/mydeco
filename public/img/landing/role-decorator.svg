@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img">
+  <rect width="800" height="600" fill="#EAE4DA"/>
+  <rect x="56" y="56" width="688" height="488" fill="#F3EEE6" stroke="#1B1218" stroke-width="2"/>
+  <path d="M56 492h688v52H56z" fill="#EAE4DA" stroke="#1B1218" stroke-width="2"/>
+  <rect x="104" y="144" width="178" height="326" fill="#F8F4EC" stroke="#1B1218" stroke-width="2"/>
+  <path d="M132 470V244M254 470V244M132 290h122M132 342h122M132 394h122M132 446h122" stroke="#1B1218" stroke-width="2"/>
+  <rect x="356" y="366" width="320" height="22" fill="#F8F4EC" stroke="#1B1218" stroke-width="2"/>
+  <rect x="382" y="388" width="16" height="82" fill="#1B1218"/>
+  <rect x="634" y="388" width="16" height="82" fill="#1B1218"/>
+  <ellipse cx="516" cy="352" rx="122" ry="22" fill="#B04730" stroke="#1B1218" stroke-width="2"/>
+  <rect x="394" y="340" width="244" height="24" rx="8" fill="#F8F4EC" stroke="#1B1218" stroke-width="2"/>
+  <g fill="#1A5A56">
+    <path d="M448 340V256M472 340V230M500 340V248M532 340V224M560 340V260M588 340V242" stroke="#1A5A56" stroke-width="3"/>
+    <circle cx="448" cy="246" r="16"/>
+    <circle cx="472" cy="222" r="18"/>
+    <circle cx="500" cy="236" r="16"/>
+    <circle cx="532" cy="214" r="20"/>
+    <circle cx="560" cy="250" r="16"/>
+    <circle cx="588" cy="234" r="14"/>
+  </g>
+  <g fill="#E9BEC7" stroke="#1B1218" stroke-width="2">
+    <circle cx="424" cy="292" r="14"/>
+    <circle cx="600" cy="296" r="14"/>
+    <circle cx="518" cy="286" r="16"/>
+  </g>
+  <g fill="#E8A317">
+    <circle cx="472" cy="220" r="6"/>
+    <circle cx="532" cy="212" r="6"/>
+    <circle cx="518" cy="284" r="5"/>
+  </g>
+  <path d="M676 190c34 22 48 58 32 92-10 22-36 30-52 14-10-10-8-28 6-36 18-10 38 2 38 26" fill="none" stroke="#B04730" stroke-width="4"/>
+  <path d="M250 200c26 0 42 18 42 42-26 0-42-18-42-42z" fill="#B6CADC" stroke="#1B1218" stroke-width="2"/>
+  <path d="M250 200c-26 0-42 18-42 42 26 0 42-18 42-42z" fill="#E9BEC7" stroke="#1B1218" stroke-width="2"/>
+  <path d="M250 242v94" stroke="#1B1218" stroke-width="3"/>
+</svg>

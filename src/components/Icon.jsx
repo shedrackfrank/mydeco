@@ -106,6 +106,22 @@ const PATHS = {
       <path d="M17 7a3 3 0 0 0-3 3v3a1 1 0 0 0 1 1h3v3l-2 2" />
     </>
   ),
+  'ti-alert-triangle': (
+    <>
+      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </>
+  ),
+  'ti-check': <path d="M5 12l5 5L20 7" />,
+  'ti-chevron-down': <path d="M6 9l6 6 6-6" />,
+  'ti-photo': (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+      <circle cx="8.5" cy="8.5" r="1.5" />
+      <path d="M21 15l-5-5L5 21" />
+    </>
+  ),
 }
 
 function Icon({ name, className = '', style, ...rest }) {
