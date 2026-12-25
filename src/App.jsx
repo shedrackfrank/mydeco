@@ -31,6 +31,7 @@ const BLEED_ROUTES = new Set([
   '/reset-password',
   '/choose-role',
   '/reactivate',
+  '/browse',
 ])
 
 // Recovery pages show only the wordmark, with no footer navigation.

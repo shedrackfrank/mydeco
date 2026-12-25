@@ -115,6 +115,44 @@ export async function fetchPortfolioCounts(decoratorIds) {
   }, {})
 }
 
+// Batched card data per decorator: item count, the newest image (used as
+// the browse card cover) and the lowest real product price, so BrowsePage
+// needs one query for the whole visible list instead of one per card.
+// Missing ids or products without a price leave startingPrice as null.
+export async function fetchPortfolioSummaries(decoratorIds) {
+  if (!decoratorIds || decoratorIds.length === 0) return {}
+
+  const { data, error } = await supabase
+    .from('portfolio_items')
+    .select('decorator_id, image_url, price, created_at')
+    .in('decorator_id', decoratorIds)
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+
+  return data.reduce((summaries, row) => {
+    const id = row.decorator_id
+    if (!summaries[id]) {
+      summaries[id] = { count: 0, imageUrl: null, startingPrice: null }
+    }
+
+    const summary = summaries[id]
+    summary.count += 1
+    if (!summary.imageUrl && row.image_url) summary.imageUrl = row.image_url
+
+    if (row.price !== null && row.price !== undefined && row.price !== '') {
+      const price = Number(row.price)
+      if (Number.isFinite(price)) {
+        if (summary.startingPrice === null || price < summary.startingPrice) {
+          summary.startingPrice = price
+        }
+      }
+    }
+
+    return summaries
+  }, {})
+}
+
 // ------------------------------------------------------------------
 // BROWSE (customer-facing decorator search)
 // ------------------------------------------------------------------
