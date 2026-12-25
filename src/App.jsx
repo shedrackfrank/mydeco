@@ -34,6 +34,10 @@ const BLEED_ROUTES = new Set([
   '/browse',
 ])
 
+// Decorator profiles are dynamic routes and draw their own full-bleed
+// header and reviews band.
+const BLEED_PREFIXES = ['/decorator/']
+
 // Recovery pages show only the wordmark, with no footer navigation.
 const WORDMARK_ONLY_ROUTES = new Set(['/forgot-password', '/reset-password'])
 
@@ -49,6 +53,7 @@ const StyleguidePage = import.meta.env.DEV
 function AppShell() {
   const location = useLocation()
   const isBleed = BLEED_ROUTES.has(location.pathname)
+    || BLEED_PREFIXES.some((prefix) => location.pathname.startsWith(prefix))
   const hideFooter = WORDMARK_ONLY_ROUTES.has(location.pathname)
 
   return (

@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import Icon from '../components/Icon'
 import { fetchUserProfile } from '../lib/auth'
 import { fetchDecoratorProfile, fetchPortfolioItems } from '../lib/portfolio'
 import { findOrCreateConversation } from '../lib/messaging'
@@ -19,14 +18,70 @@ import {
   submitReview,
   deleteReview,
 } from '../lib/analytics'
-import { getCategoryTheme } from '../lib/theme'
-import { fileReport, hasReported } from '../lib/moderation'
+import {
+  fileReport,
+  hasReported,
+  blockUser,
+  unblockUser,
+  isBlocked,
+} from '../lib/moderation'
+import { COUNTRIES } from '../lib/countries'
+import Icon from '../components/Icon'
+import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import Chip from '../components/ui/Chip'
+import EmptyState from '../components/ui/EmptyState'
+import ImageFrame from '../components/ui/ImageFrame'
+import SectionHeader from '../components/ui/SectionHeader'
+import Select from '../components/ui/Select'
+import Skeleton from '../components/ui/Skeleton'
+import Textarea from '../components/ui/Textarea'
+import styles from './DecoratorProfilePage.module.css'
 
 const REACTION_TYPES = [
   { type: 'like', icon: 'ti-thumb-up', label: 'Like' },
   { type: 'love', icon: 'ti-heart', label: 'Love' },
   { type: 'wow', icon: 'ti-sparkles', label: 'Wow' },
 ]
+
+const CATEGORY_META = {
+  'Wedding Plans': { label: 'Wedding', tone: 'wedding' },
+  'Birthday Plans': { label: 'Birthday', tone: 'birthday' },
+  'Event Plans': { label: 'Event', tone: 'event' },
+  'Interior Decorator': { label: 'Interior', tone: 'interior' },
+}
+
+const COUNTRY_NAME_BY_CODE = Object.fromEntries(
+  COUNTRIES.map((country) => [country.code, country.name])
+)
+
+const RATING_OPTIONS = [5, 4, 3, 2, 1].map((n) => ({
+  value: n,
+  label: `${n} star${n === 1 ? '' : 's'}`,
+}))
+
+function formatMonthYear(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(date)
+}
+
+function formatPrice(value) {
+  if (value === null || value === undefined || value === '') return null
+  const amount = Number(value)
+  if (!Number.isFinite(amount)) return null
+  return `$${amount.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+}
+
+// Splits a username so the last word/segment can take the italic accent
+// while the visible text stays exactly the stored username.
+function splitName(name) {
+  const trimmed = (name || '').trim()
+  const match = trimmed.match(/^(.*[\s_.])([^\s_.]+)$/)
+  if (!match) return { lead: '', last: trimmed }
+  return { lead: match[1], last: match[2] }
+}
 
 function DecoratorProfilePage() {
   const { id: decoratorId } = useParams()
@@ -50,6 +105,12 @@ function DecoratorProfilePage() {
   const [reportedDecorator, setReportedDecorator] = useState(false)
   const [reportedReviewIds, setReportedReviewIds] = useState(new Set())
   const [reportActionError, setReportActionError] = useState(null)
+  const [blocked, setBlocked] = useState(false)
+  const [blockLoading, setBlockLoading] = useState(false)
+  const [blockError, setBlockError] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuWrapRef = useRef(null)
+  const menuTriggerRef = useRef(null)
 
   const [reviewRating, setReviewRating] = useState(5)
   const [reviewComment, setReviewComment] = useState('')
@@ -80,22 +141,25 @@ function DecoratorProfilePage() {
         if (!isMounted) return
         setReactionCounts(counts)
 
-        // The reaction/follow/review checks below only matter for a
-        // customer looking at someone else's profile -- skipped
-        // entirely when a decorator is previewing their own page.
+        // The reaction/follow/review/block checks below only matter for
+        // a customer looking at someone else's profile -- skipped
+        // entirely when a decorator is previewing their own page or
+        // another decorator's page.
         if (user && canInteract && profileRow) {
           logProfileView(decoratorId, user.id)
-          const [myItemReactions, follows, existingReview, alreadyReported] = await Promise.all([
+          const [myItemReactions, follows, existingReview, alreadyReported, alreadyBlocked] = await Promise.all([
             fetchMyReactionsForItems(itemIds, user.id),
             isFollowing(decoratorId, user.id),
             fetchMyReview(decoratorId, user.id),
             hasReported(user.id, 'user', decoratorId),
+            isBlocked(user.id, decoratorId),
           ])
           if (!isMounted) return
           setMyReactions(myItemReactions)
           setFollowing(follows)
           setMyReview(existingReview)
           setReportedDecorator(alreadyReported)
+          setBlocked(alreadyBlocked)
           if (existingReview) {
             setReviewRating(existingReview.rating)
             setReviewComment(existingReview.comment || '')
@@ -112,32 +176,138 @@ function DecoratorProfilePage() {
     return () => { isMounted = false }
   }, [decoratorId, user, canInteract])
 
+  // Close the overflow menu on an outside press, on Escape, or when
+  // focus leaves it, and move focus to the first item when it opens.
+  useEffect(() => {
+    if (!menuOpen) return undefined
+
+    function handlePointerDown(event) {
+      if (menuWrapRef.current && !menuWrapRef.current.contains(event.target)) {
+        setMenuOpen(false)
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        menuTriggerRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    const firstItem = menuWrapRef.current?.querySelector('[role="menuitem"]:not(:disabled)')
+    firstItem?.focus()
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [menuOpen])
+
   if (loading) {
-    return <p>Loading...</p>
+    return (
+      <div className={styles.page}>
+        <div className={styles.stateWrap}>
+          <span className="sr-only" role="status">Loading profile…</span>
+          <Skeleton width="10rem" height="1rem" shape="text" />
+          <Skeleton width="min(100%, 20rem)" height="3.25rem" />
+          <Skeleton width="min(100%, 32rem)" height="1rem" shape="text" />
+          <Skeleton width="min(100%, 26rem)" height="1rem" shape="text" />
+        </div>
+      </div>
+    )
   }
 
   if (loadError) {
-    return <p className="form-error">{loadError}</p>
+    return (
+      <div className={styles.page}>
+        <div className={styles.stateWrap}>
+          <EmptyState
+            role="alert"
+            title="Could not load this profile"
+            description={loadError}
+            action={(
+              <Button variant="secondary" to={profile?.role === 'customer' ? '/browse' : '/dashboard'}>
+                {profile?.role === 'customer' ? 'Back to browse' : 'Back to dashboard'}
+              </Button>
+            )}
+          />
+        </div>
+      </div>
+    )
   }
 
   if (!decoratorProfile) {
     if (isOwnProfile) {
       return (
-        <section>
-          <h1>You haven't set up your profile yet</h1>
-          <p><Link to="/settings">Go to Settings</Link> to add a bio and choose your category.</p>
-        </section>
+        <div className={styles.page}>
+          <div className={styles.stateWrap}>
+            <EmptyState
+              title="You haven't set up your profile yet"
+              description="Go to Settings to add a bio and choose your category."
+              action={<Button variant="secondary" to="/settings">Go to Settings</Button>}
+            />
+          </div>
+        </div>
       )
     }
     return (
-      <section>
-        <h1>Profile not available</h1>
-        <p>This decorator's profile doesn't exist or isn't currently visible.</p>
-      </section>
+      <div className={styles.page}>
+        <div className={styles.stateWrap}>
+          <EmptyState
+            title="Profile not available"
+            description="This decorator's profile doesn't exist or isn't currently visible."
+            action={profile?.role === 'customer' ? <Button variant="secondary" to="/browse">Back to browse</Button> : undefined}
+          />
+        </div>
+      </div>
     )
   }
 
-  const theme = getCategoryTheme(decoratorProfile.category)
+  const displayName = decoratorUser?.username || 'Decorator'
+  const meta = CATEGORY_META[decoratorProfile.category]
+  const categoryLabel = meta?.label || decoratorProfile.category
+  const countryCode = decoratorUser?.country
+  const countryName = COUNTRY_NAME_BY_CODE[countryCode] || countryCode || ''
+  const metaLine = countryName
+  const initial = displayName[0]?.toUpperCase() || '?'
+  const nameParts = splitName(displayName)
+  const reviews = stats?.reviews || []
+  const reviewCount = stats?.reviewCount || 0
+  const averageRating = stats?.averageRating
+  const hasReviews = reviewCount > 0 && averageRating != null
+  const memberSince = formatMonthYear(decoratorProfile.created_at || decoratorUser?.created_at)
+  const backTarget = profile?.role === 'customer'
+    ? { to: '/browse', label: 'Back to browse' }
+    : !isOwnProfile
+      ? { to: '/dashboard', label: 'Back to dashboard' }
+      : null
+  const actionError = messageError || reportActionError || blockError
+
+  function closeMenu({ returnFocus = false } = {}) {
+    setMenuOpen(false)
+    if (returnFocus) menuTriggerRef.current?.focus()
+  }
+
+  function handleMenuKeyDown(event) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    const items = [...(menuWrapRef.current?.querySelectorAll('[role="menuitem"]:not(:disabled)') || [])]
+    if (items.length === 0) return
+    event.preventDefault()
+    const currentIndex = items.indexOf(document.activeElement)
+    let nextIndex
+    if (event.key === 'ArrowDown') {
+      nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % items.length
+    } else {
+      nextIndex = currentIndex === -1 ? items.length - 1 : (currentIndex - 1 + items.length) % items.length
+    }
+    items[nextIndex].focus()
+  }
+
+  function handleMenuBlur(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+  }
 
   async function handleToggleFollow() {
     try {
@@ -194,6 +364,7 @@ function DecoratorProfilePage() {
   }
 
   async function handleReportDecorator() {
+    closeMenu({ returnFocus: true })
     const reason = window.prompt('Briefly, why are you reporting this decorator?')
     if (!reason) return
 
@@ -203,6 +374,25 @@ function DecoratorProfilePage() {
       setReportedDecorator(true)
     } catch (err) {
       setReportActionError(err.message)
+    }
+  }
+
+  async function handleToggleBlock() {
+    closeMenu({ returnFocus: true })
+    setBlockError(null)
+    setBlockLoading(true)
+    try {
+      if (blocked) {
+        await unblockUser(user.id, decoratorId)
+        setBlocked(false)
+      } else {
+        await blockUser(user.id, decoratorId)
+        setBlocked(true)
+      }
+    } catch (err) {
+      setBlockError(err.message)
+    } finally {
+      setBlockLoading(false)
     }
   }
 
@@ -259,133 +449,373 @@ function DecoratorProfilePage() {
   }
 
   return (
-    <section
-      className="decorator-profile"
-      style={{ '--accent': theme.accent, '--accent-dark': theme.accentDark, '--accent-bg': theme.accentBg }}
-    >
-      <div className="decorator-header">
-        <div
-          className="decorator-avatar"
-          style={decoratorUser?.avatar_url ? { backgroundImage: `url(${decoratorUser.avatar_url})`, backgroundSize: 'cover' } : undefined}
-        >
-          {!decoratorUser?.avatar_url && (decoratorUser?.username?.[0]?.toUpperCase() || '?')}
-        </div>
-        <div>
-          <h1>{decoratorUser?.username || 'Decorator'}</h1>
-          <p className="decorator-categories">{decoratorProfile.category}</p>
-          {decoratorProfile.bio && <p>{decoratorProfile.bio}</p>}
+    <div className={styles.page}>
+      <header className={styles.hero}>
+        <div className={styles.heroInner}>
+          <div className={styles.topRow}>
+            {backTarget ? (
+              <Link to={backTarget.to} className={styles.backLink}>
+                <span aria-hidden="true">←</span> {backTarget.label}
+              </Link>
+            ) : (
+              <span className={styles.ownTag}>Your public profile</span>
+            )}
+          </div>
 
-          {canInteract && (
-            <div className="decorator-actions">
-              <button type="button" onClick={handleToggleFollow}>
-                {following ? 'Following' : 'Follow'}
-              </button>
-              {/* Real conversation-starting flow -- creates or
-                  reopens the thread with this decorator and jumps
-                  straight into it. */}
-              <button type="button" onClick={handleMessage} disabled={messaging}>
-                {messaging ? 'Opening…' : 'Message'}
-              </button>
-              <button type="button" onClick={handleReportDecorator} disabled={reportedDecorator}>
-                {reportedDecorator ? 'Reported' : 'Report'}
-              </button>
-              {messageError && <p className="form-error">{messageError}</p>}
-              {reportActionError && <p className="form-error">{reportActionError}</p>}
+          <div className={styles.heroGrid}>
+            <div className={styles.avatarWrap}>
+              <ImageFrame
+                className={styles.avatarFrame}
+                src={decoratorUser?.avatar_url || undefined}
+                alt={`${displayName} portrait`}
+                aspect="1 / 1"
+                loading="eager"
+                fallback={<span className={styles.avatarInitial}>{initial}</span>}
+                fallbackLabel={`${displayName} avatar`}
+              />
             </div>
-          )}
-          {isOwnProfile && (
-            <p><em>This is how customers see your profile.</em> <Link to="/settings">Edit profile</Link></p>
-          )}
-        </div>
-      </div>
 
-      <div className="decorator-stats">
-        <div><strong>{portfolioItems.length}</strong> products</div>
-        <div><strong>{stats.followerCount}</strong> followers</div>
-        <div>
-          <strong>{stats.averageRating != null ? stats.averageRating.toFixed(1) : '—'}</strong> rating ({stats.reviewCount})
-        </div>
-      </div>
-
-      <section aria-labelledby="portfolio-heading">
-        <h2 id="portfolio-heading">Products</h2>
-        {portfolioItems.length === 0 && <p>No products yet.</p>}
-        <div className="portfolio-feed">
-          {portfolioItems.map((item) => {
-            const itemCounts = reactionCounts[item.id] || {}
-            const myReaction = myReactions[item.id]
-            return (
-              <div key={item.id} className="portfolio-feed-item">
-                <img src={item.image_url} alt={item.caption || 'Product photo'} />
-                {item.caption && <p>{item.caption}</p>}
-                {item.price != null && <p className="decorator-pricing">${item.price}</p>}
-
-                {canInteract && (
-                  <div className="reaction-bar">
-                    {REACTION_TYPES.map(({ type, icon, label }) => (
-                      <button
-                        key={type}
-                        type="button"
-                        onClick={() => handleReaction(item.id, type)}
-                        className={myReaction === type ? 'reaction-active' : ''}
-                      >
-                        <Icon name={icon} /> {label} ({itemCounts[type] || 0})
-                      </button>
-                    ))}
-                  </div>
+            <div className={styles.heroBody}>
+              <div className={styles.chipRow}>
+                {decoratorProfile.category && (
+                  <Chip kind="category" tone={meta?.tone}>
+                    {categoryLabel}
+                  </Chip>
+                )}
+                {hasReviews && (
+                  <p
+                    className={styles.heroRating}
+                    aria-label={`Rated ${averageRating.toFixed(1)} out of 5 from ${reviewCount} ${reviewCount === 1 ? 'review' : 'reviews'}`}
+                  >
+                    <span aria-hidden="true">
+                      {averageRating.toFixed(1)} ★ ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
+                    </span>
+                  </p>
                 )}
               </div>
-            )
-          })}
-        </div>
-      </section>
 
-      <section aria-labelledby="reviews-heading">
-        <h2 id="reviews-heading">Reviews ({stats.reviewCount})</h2>
+              <h1 className={styles.name}>
+                {nameParts.lead}
+                <em className={styles.nameAccent}>{nameParts.last}</em>
+              </h1>
 
-        {canInteract && (
-          <form onSubmit={handleReviewSubmit}>
-            <label>
-              Rating
-              <select value={reviewRating} onChange={(e) => setReviewRating(Number(e.target.value))}>
-                {[5, 4, 3, 2, 1].map((n) => (
-                  <option key={n} value={n}>{n} star{n === 1 ? '' : 's'}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Comment (optional)
-              <textarea value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} rows={3} />
-            </label>
-            {reviewError && <p className="form-error">{reviewError}</p>}
-            <button type="submit" disabled={reviewSaving}>
-              {reviewSaving ? 'Saving…' : myReview ? 'Update review' : 'Submit review'}
-            </button>
-            {myReview && (
-              <button type="button" onClick={handleReviewDelete} disabled={reviewSaving}>
-                Delete review
-              </button>
-            )}
-          </form>
-        )}
+              {metaLine && <p className={styles.metaLine}>{metaLine}</p>}
+              {decoratorProfile.bio && <p className={styles.bio}>{decoratorProfile.bio}</p>}
 
-        <div className="reviews-list">
-          {stats.reviews.map((review) => (
-            <div key={review.id} className="review-card">
-              <p className="review-meta">
-                <strong>{review.user_profiles?.username || 'A customer'}</strong> — {review.rating} / 5
-              </p>
-              {review.comment && <p>{review.comment}</p>}
               {canInteract && (
-                <button type="button" onClick={() => handleReportReview(review.id)} disabled={reportedReviewIds.has(review.id)}>
-                  {reportedReviewIds.has(review.id) ? 'Reported' : 'Report'}
-                </button>
+                <div className={styles.actions}>
+                  <Button
+                    type="button"
+                    onClick={handleMessage}
+                    loading={messaging}
+                    disabled={messaging}
+                    className={styles.messageButton}
+                  >
+                    <Icon name="ti-messages" className={styles.messageIcon} aria-hidden="true" />
+                    {messaging ? 'Opening…' : 'Message'}
+                  </Button>
+                  <Button type="button" variant="secondary" onClick={handleToggleFollow}>
+                    {following ? 'Following' : 'Follow'}
+                  </Button>
+                  <div
+                    ref={menuWrapRef}
+                    className={styles.menuWrap}
+                    onKeyDown={handleMenuKeyDown}
+                    onBlur={handleMenuBlur}
+                  >
+                    <button
+                      ref={menuTriggerRef}
+                      type="button"
+                      className={styles.menuTrigger}
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      aria-controls={menuOpen ? 'profile-actions-menu' : undefined}
+                      aria-label="More actions"
+                      onClick={() => setMenuOpen((open) => !open)}
+                    >
+                      <Icon name="ti-dots" aria-hidden="true" />
+                    </button>
+                    {menuOpen && (
+                      <div
+                        id="profile-actions-menu"
+                        role="menu"
+                        aria-label="Profile actions"
+                        className={styles.menu}
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={styles.menuItem}
+                          disabled={reportedDecorator}
+                          onClick={handleReportDecorator}
+                        >
+                          {reportedDecorator ? 'Reported' : 'Report'}
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={styles.menuItem}
+                          disabled={blockLoading}
+                          onClick={handleToggleBlock}
+                        >
+                          {blockLoading
+                            ? (blocked ? 'Unblocking…' : 'Blocking…')
+                            : blocked ? 'Unblock' : 'Block'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {isOwnProfile && (
+                <div className={styles.ownNotice}>
+                  <p>This is how customers see your profile.</p>
+                  <Button variant="secondary" to="/settings">Edit profile</Button>
+                </div>
+              )}
+
+              {actionError && (
+                <p className={styles.actionError} role="alert">{actionError}</p>
+              )}
+              {canInteract && blocked && (
+                <p className={styles.blockedNotice} role="status">
+                  You&apos;ve blocked this person. Neither of you can send new messages here until you unblock them.
+                </p>
               )}
             </div>
-          ))}
+          </div>
+        </div>
+      </header>
+
+      <div className={styles.content}>
+        <div className={styles.layout}>
+          <section className={styles.portfolioCol} aria-label="Portfolio">
+            <SectionHeader
+              eyebrow="01 / Portfolio"
+              title={<>Recent <em>work</em></>}
+            />
+
+            {portfolioItems.length === 0 ? (
+              <EmptyState
+                title="No products yet"
+                description={
+                  isOwnProfile
+                    ? 'Products you add from your dashboard will appear here.'
+                    : 'This decorator has not added any products yet.'
+                }
+              />
+            ) : (
+              <div className={styles.masonry}>
+                {portfolioItems.map((item) => {
+                  const itemCounts = reactionCounts[item.id] || {}
+                  const myReaction = myReactions[item.id]
+                  const priceLabel = formatPrice(item.price)
+                  return (
+                    <Card key={item.id} as="article" className={styles.productCard}>
+                      <ImageFrame
+                        src={item.image_url || undefined}
+                        alt={item.caption || 'Product photo'}
+                        aspect="4 / 3"
+                        fallback="No photo yet"
+                      />
+
+                      {(item.caption || priceLabel) && (
+                        <div className={styles.productHead}>
+                          {item.caption && (
+                            <h3 className={styles.productTitle}>{item.caption}</h3>
+                          )}
+                          {priceLabel && (
+                            <span className={styles.priceTag}>
+                              <span className={styles.priceTagText}>{priceLabel}</span>
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {canInteract && (
+                        <div
+                          className={styles.reactions}
+                          role="group"
+                          aria-label={`Reactions for ${item.caption || 'this product'}`}
+                        >
+                          {REACTION_TYPES.map(({ type, icon, label }) => {
+                            const count = itemCounts[type] || 0
+                            const active = myReaction === type
+                            return (
+                              <button
+                                key={type}
+                                type="button"
+                                className={styles.reactionBtn}
+                                onClick={() => handleReaction(item.id, type)}
+                                aria-pressed={active}
+                                aria-label={`${label} reaction, ${count}`}
+                              >
+                                <Icon name={icon} aria-hidden="true" />
+                                <span>{label}</span>
+                                <span className={styles.reactionCount}>{count}</span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
+                    </Card>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          <Card as="aside" className={styles.quickFacts} aria-label="Quick facts">
+            <h2 className={styles.factsTitle}>Quick <em>facts</em></h2>
+            <dl className={styles.factsList}>
+              {memberSince && (
+                <div className={styles.factRow}>
+                  <dt>Member since</dt>
+                  <dd>{memberSince}</dd>
+                </div>
+              )}
+              <div className={styles.factRow}>
+                <dt>Portfolio items</dt>
+                <dd>{portfolioItems.length}</dd>
+              </div>
+              <div className={styles.factRow}>
+                <dt>Followers</dt>
+                <dd>{stats?.followerCount ?? 0}</dd>
+              </div>
+              {hasReviews && (
+                <div className={styles.factRow}>
+                  <dt>Rating</dt>
+                  <dd>{averageRating.toFixed(1)} ★ ({reviewCount})</dd>
+                </div>
+              )}
+            </dl>
+          </Card>
+        </div>
+      </div>
+
+      <section className={styles.reviews} aria-labelledby="reviews-heading">
+        <div className={styles.reviewsInner}>
+          <header className={styles.reviewsHead}>
+            <div className={styles.reviewsHeadingGroup}>
+              <p className={styles.reviewsEyebrow}>03 / Reviews</p>
+              <h2 id="reviews-heading" className={styles.reviewsTitle}>
+                What customers <em>remember</em>.
+              </h2>
+            </div>
+            {hasReviews && (
+              <p className={styles.reviewsSummary}>
+                {averageRating.toFixed(1)} ★ · {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
+              </p>
+            )}
+          </header>
+
+          {canInteract && (
+            <Card className={styles.reviewFormCard}>
+              <h3 className={styles.formTitle}>
+                {myReview ? 'Update your review' : 'Leave a review'}
+              </h3>
+              <form className={styles.reviewForm} onSubmit={handleReviewSubmit}>
+                <Select
+                  id="review-rating"
+                  label="Rating"
+                  value={reviewRating}
+                  onChange={(e) => setReviewRating(Number(e.target.value))}
+                  options={RATING_OPTIONS}
+                />
+                <Textarea
+                  id="review-comment"
+                  label="Comment (optional)"
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  rows={3}
+                />
+                {reviewError && (
+                  <p className={styles.formError} role="alert">{reviewError}</p>
+                )}
+                <div className={styles.formActions}>
+                  <Button type="submit" loading={reviewSaving} disabled={reviewSaving}>
+                    {reviewSaving ? 'Saving…' : myReview ? 'Update review' : 'Submit review'}
+                  </Button>
+                  {myReview && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={handleReviewDelete}
+                      disabled={reviewSaving}
+                    >
+                      Delete review
+                    </Button>
+                  )}
+                </div>
+              </form>
+            </Card>
+          )}
+
+          {reviews.length === 0 ? (
+            <EmptyState
+              title="No reviews yet"
+              description={
+                canInteract
+                  ? 'Be the first to share what working with this decorator was like.'
+                  : 'Customer reviews will appear here once someone leaves one.'
+              }
+            />
+          ) : (
+            <div className={styles.reviewGrid}>
+              {reviews.map((review) => {
+                const reviewerName = review.user_profiles?.username || 'A customer'
+                const reviewDate = formatMonthYear(review.created_at)
+                const roundedRating = Math.max(0, Math.min(5, Math.round(Number(review.rating) || 0)))
+                return (
+                  <Card key={review.id} as="article" className={styles.reviewCard}>
+                    <div className={styles.reviewTop}>
+                      <p className={styles.reviewer}>{reviewerName}</p>
+                      <p className={styles.reviewMeta}>
+                        <span
+                          className={styles.stars}
+                          role="img"
+                          aria-label={`${roundedRating} out of 5 stars`}
+                        >
+                          {Array.from({ length: 5 }).map((_, index) => (
+                            <span
+                              key={index}
+                              aria-hidden="true"
+                              className={index < roundedRating ? styles.starOn : styles.starOff}
+                            >
+                              ★
+                            </span>
+                          ))}
+                        </span>
+                        {reviewDate && <span>{reviewDate}</span>}
+                      </p>
+                    </div>
+                    {review.comment && <p className={styles.reviewText}>{review.comment}</p>}
+                    {canInteract && (
+                      <div className={styles.reviewFooter}>
+                        <button
+                          type="button"
+                          className={styles.reportBtn}
+                          onClick={() => handleReportReview(review.id)}
+                          disabled={reportedReviewIds.has(review.id)}
+                          aria-label={
+                            reportedReviewIds.has(review.id)
+                              ? 'Review reported'
+                              : `Report review by ${reviewerName}`
+                          }
+                        >
+                          {reportedReviewIds.has(review.id) ? 'Reported' : 'Report review'}
+                        </button>
+                      </div>
+                    )}
+                  </Card>
+                )
+              })}
+            </div>
+          )}
         </div>
       </section>
-    </section>
+    </div>
   )
 }
 
